@@ -17,7 +17,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'rol_id',
     ];
 
     protected $hidden = [
@@ -39,9 +38,8 @@ class User extends Authenticatable
         return $this->belongsTo(Rol::class, 'rol_id');
     }
 
-    // Relación con la bitácora
-    public function bitacoras() 
+    public function bitacoras()
     {
-        return $this->hasMany(Bitacora::class, 'user_id');
+        return $this->hasMany(Bitacora::class, 'id_usuario', 'id_usuario');
     }
 }

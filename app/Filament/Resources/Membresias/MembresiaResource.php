@@ -18,7 +18,6 @@ class MembresiaResource extends Resource
 {
     protected static ?string $model = Membresia::class;
 
-    // Configuración de la ruta base para acceder a este recurso en el panel de administración (4).
     public static function getNavigationIcon(): ?string
     {
         return 'heroicon-o-identification';
@@ -39,7 +38,6 @@ class MembresiaResource extends Resource
         return 2;
     }
 
-    // Construcción del formulario.
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -51,8 +49,6 @@ class MembresiaResource extends Resource
                     ->preload()
                     ->required()
                     ->label('Cliente')
-
-                    // Evitamos que se empalmen membresías. Buscamos si el cliente ya tiene una activa cuya fecha de fin cubra la nueva fecha de inicio
                     ->rules([
                         fn ($get, ?Membresia $record) => function (string $attribute, $value, $fail) use ($get, $record) {
                             $fechaInicio = $get('fecha_inicio');
@@ -77,7 +73,6 @@ class MembresiaResource extends Resource
                     ->required()
                     ->live()
                     ->label('Tipo de Membresía')
-                    // Al cambiar el plan, recalculamos automáticamente la fecha de fin.
                     ->afterStateUpdated(function ($get, $set, ?string $state) {
                         self::calcularFechaFin($get, $set, $state);
                     }),
@@ -85,7 +80,7 @@ class MembresiaResource extends Resource
                 Forms\Components\DatePicker::make('fecha_inicio')
                     ->required()
                     ->default(now())
-                    ->live() // También recalcula si el usuario cambia la fecha de inicio.
+                    ->live()
                     ->label('Fecha de Inicio')
                     ->afterStateUpdated(function ($get, $set) {
                         self::calcularFechaFin($get, $set, $get('id_tipo'));
@@ -93,10 +88,9 @@ class MembresiaResource extends Resource
 
                 Forms\Components\DatePicker::make('fecha_fin')
                     ->required()
-                    ->readonly() // El usuario no la puede editar manualmente, el sistema la calcula por seguridad.
+                    ->readonly()
                     ->label('Fecha de Vencimiento'),
 
-                // Valores exactamente iguales a los de la migración enum
                 Forms\Components\Select::make('estado')
                     ->options([
                         'activa' => 'Activa',
@@ -116,7 +110,6 @@ class MembresiaResource extends Resource
             ]);
     }
 
-    // Toma la fecha de inicio y le suma los días de duración del tipo de membresía elegido.
     protected static function calcularFechaFin($get, $set, ?string $tipoMembresiaId): void
     {
         $fechaInicio = $get('fecha_inicio');
@@ -152,7 +145,7 @@ class MembresiaResource extends Resource
                     ->label('Vencimiento'),
                 Tables\Columns\TextColumn::make('estado')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => ucfirst($state)) // Función especial para colocar la primera letra en mayúscula (aunque la BD solo acepte minúsculas).
+                    ->formatStateUsing(fn (string $state): string => ucfirst($state))
                     ->color(fn (string $state): string => match ($state) {
                         'activa' => 'success',
                         'pendiente' => 'warning',
@@ -170,7 +163,6 @@ class MembresiaResource extends Resource
                     ])
                     ->label('Filtrar Estado'),
             ])
-            // Confirmación y bloqueo de borrado para membresías activas.
             ->actions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make()
@@ -186,7 +178,17 @@ class MembresiaResource extends Resource
                                 ->body('No puedes borrar una membresía que se encuentra activa. Cancélala primero.')
                                 ->send();
 
-                            $action->halt(); // Detiene el borrado
+                            $action->halt();
+                        }
+
+                        if ($record->pagos()->exists()) {
+                            Notification::make()
+                                ->danger()
+                                ->title('No se puede eliminar')
+                                ->body('Esta membresía ya tiene un pago registrado. Elimina el pago primero.')
+                                ->send();
+
+                            $action->halt();
                         }
                     }),
             ]);

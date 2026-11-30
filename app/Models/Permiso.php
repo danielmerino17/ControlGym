@@ -6,9 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Permiso extends Model
 {
-    protected $fillable = ['nombre', 'slug'];
+    protected $table = 'permiso';
+    protected $primaryKey = 'id_permiso';
 
-public function roles() {
-    return $this->belongsToMany(Rol::class, 'rol_permiso', 'permiso_id', 'rol_id');
-}
+    protected $fillable = ['nombre', 'modulo'];
+
+    public function roles()
+    {
+        return $this->belongsToMany(Rol::class, 'rol_permiso', 'id_permiso', 'id_rol');
+    }
 }

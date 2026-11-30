@@ -19,7 +19,7 @@ class PagoSeeder extends Seeder
                 'monto' => 500.00,
                 'descuento' => 0.00,
                 'fecha_hora' => Carbon::now()->subDays(10),
-                'folio_comprobante' => 'PAGO-001',
+                'folio_comprobante' => 'CG-00001',
             ],
             [
                 'id_membresia' => 2,
@@ -29,7 +29,7 @@ class PagoSeeder extends Seeder
                 'monto' => 4500.00,
                 'descuento' => 500.00, // Descuento promocional
                 'fecha_hora' => Carbon::now()->subDays(5),
-                'folio_comprobante' => 'PAGO-002',
+                'folio_comprobante' => 'CG-00002',
             ],
         ]);
     }

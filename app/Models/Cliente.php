@@ -44,30 +44,36 @@ class Cliente extends Model
         return trim("{$this->nombre} {$this->apellido_paterno} {$this->apellido_materno}");
     }
 
-
     // Relación: un cliente tiene muchas membresías.
     public function membresias()
     {
-        return $this->hasMany(Membresia::class, 'id_cliente');
+        return $this->hasMany(Membresia::class, 'id_cliente', 'id_cliente');
     }
 
-    // Relación: Un cliente tiene muchos pagos.
+    // Relación: un cliente tiene muchos pagos a través de sus membresías.
     public function pagos()
     {
-        return $this->hasMany(Pago::class);
+        return $this->hasManyThrough(
+            Pago::class,
+            Membresia::class,
+            'id_cliente',   // Llave foránea en membresia
+            'id_membresia', // Llave foránea en pago
+            'id_cliente',   // Llave local en cliente
+            'id_membresia'  // Llave local en membresia
+        );
     }
 
-    // Relación: Un cliente tiene muchos préstamos de material.
+    // Relación: un cliente tiene muchos préstamos de material.
     public function prestamos()
     {
-        return $this->hasMany(Prestamo::class);
+        return $this->hasMany(Prestamo::class, 'id_cliente', 'id_cliente');
     }
 
     protected static function booted(): void
     {
-        static::deleting(function (Membresia $membresia) {
-            if ($membresia->estado === 'activa') {
-                return false; // Cancela la eliminación en BD
+        static::deleting(function (Cliente $cliente) {
+            if ($cliente->membresias()->where('estado', 'activa')->exists()) {
+                return false; // Impide eliminar si tiene una membresía activa
             }
         });
     }

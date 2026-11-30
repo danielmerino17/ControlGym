@@ -6,9 +6,20 @@ use Illuminate\Database\Eloquent\Model;
 
 class Bitacora extends Model
 {
-    protected $fillable = ['user_id', 'accion', 'modulo', 'detalles', 'ip_address'];
+    protected $table = 'bitacora';
+    protected $primaryKey = 'id_bitacora';
 
-public function usuario() {
-    return $this->belongsTo(Usuario::class, 'user_id');
-}
+    protected $fillable = [
+        'id_usuario',
+        'fecha_hora',
+        'accion',
+        'modulo',
+        'id_registro',
+        'detalle',
+    ];
+
+    public function usuario()
+    {
+        return $this->belongsTo(User::class, 'id_usuario', 'id_usuario');
+    }
 }

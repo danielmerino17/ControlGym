@@ -15,6 +15,7 @@ class EditMembresia extends EditRecord
     {
         return [
             DeleteAction::make()
+                ->modalHeading('Borrar Membresía')
                 ->modalDescription('¿Estás seguro de que deseas borrar esta membresía?')
                 ->modalSubmitActionLabel('Sí, borrar membresía')
                 ->successNotificationTitle('¡Membresía eliminada correctamente!')
@@ -26,7 +27,17 @@ class EditMembresia extends EditRecord
                             ->body('No puedes borrar una membresía que se encuentra activa. Cancélala primero.')
                             ->send();
 
-                        $action->halt(); // Detiene el borrado
+                        $action->halt();
+                    }
+
+                    if ($record->pagos()->exists()) {
+                        Notification::make()
+                            ->danger()
+                            ->title('No se puede eliminar')
+                            ->body('Esta membresía ya tiene un pago registrado. Elimina el pago primero.')
+                            ->send();
+
+                        $action->halt();
                     }
                 }),
         ];

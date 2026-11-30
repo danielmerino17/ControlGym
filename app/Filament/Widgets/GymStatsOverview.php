@@ -27,8 +27,8 @@ class GymStatsOverview extends BaseWidget
         $totalPrestamos = Prestamo::count();
 
         // Card para asistencias (Accesos)
-        $asistenciasHoy = Asistencia::whereDate('created_at', Carbon::today())->count();
-        $asistenciasAyer = Asistencia::whereDate('created_at', Carbon::yesterday())->count();
+        $asistenciasHoy = Asistencia::whereDate('fecha_hora', Carbon::today())->count();
+        $asistenciasAyer = Asistencia::whereDate('fecha_hora', Carbon::yesterday())->count();
 
         return [
             // Card del total de clientes por estado

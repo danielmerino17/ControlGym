@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('bitacora', function (Blueprint $table) {
             $table->id('id_bitacora');
             $table->unsignedBigInteger('id_usuario');
-            $table->foreign('id_usuario')->references('id_usuario')->on('usuario');
+            $table->foreign('id_usuario')->references('id_usuario')->on('usuarios');
             $table->dateTime('fecha_hora');
             $table->string('accion', 50);
             $table->string('modulo', 50);

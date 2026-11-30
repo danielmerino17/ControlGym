@@ -15,4 +15,9 @@ class CreateMetodoPago extends CreateRecord
     {
         return $this->getResource()::getUrl('index');
     }
+
+    protected function getCreatedNotificationMessage(): ?string
+    {
+        return '¡Método de pago registrado correctamente!';
+    }
 }

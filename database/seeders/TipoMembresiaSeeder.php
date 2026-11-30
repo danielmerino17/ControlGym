@@ -17,7 +17,7 @@ class TipoMembresiaSeeder extends Seeder
             ['nombre' => 'Estudiante', 'duracion_dias' => 30, 'costo' => 350.00, 'activo' => true],
             ['nombre' => 'Trimestral', 'duracion_dias' => 90, 'costo' => 1200.00, 'activo' => true],
             ['nombre' => 'Semestral', 'duracion_dias' => 180, 'costo' => 2100.00, 'activo' => true],
-            ['nombre' => 'Anual', 'duracion_dias' => 360, 'costo' => 750.00, 'activo' => true],
+            ['nombre' => 'Anual', 'duracion_dias' => 360, 'costo' => 3800.00, 'activo' => true],
             ['nombre' => 'Premium Mensual', 'duracion_dias' => 30, 'costo' => 750.00, 'activo' => false],
         ];
 
